@@ -1,7 +1,8 @@
-vpc_cidr_blocks="10.0.0.0/16"
-subnet_cidr_blocks="10.0.10.0/24"
+
+vpc_cidr_blocks=""
+subnet_cidr_blocks=""
 available_zone="ap-south-1b"
 env_prefix="dev"
-my_ip = "111.223.184.94/32"
+my_ip = "111.xxx.xxx.xx"
 instance_type = "t2.micro"
-public_key = "C:/Users/Janitha/.ssh/id_ed25519.pub"
+public_key = ""
