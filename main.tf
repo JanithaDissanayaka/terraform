@@ -134,35 +134,46 @@ resource "aws_default_security_group" "default-sg" {
   
 }
 
-data "aws_ami" "latest-amazon-linux-image"{
+data "aws_ami" "image" {
   most_recent = true
-  owners = [ "amazon" ]
+  owners      = ["amazon"]
 
   filter {
-    name = "name"
-    values = [ "amzn2-ami-hvm-*-x86-64-gp2" ]
+    name   = "name"
+    values = ["al2023-ami-2023.*-kernel-6.1-x86_64"]
   }
 
   filter {
-    
-    name = "virtulization-type"
-    values = [ "hvm" ]
-  }   
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
 }
 
+
+
 output "aws_ami_id" {
-  value = data.aws_ami.latest-amazon-linux-image
+  value = data.aws_ami.image
   
 }
 
 resource "aws_key_pair" "ssh" {
-  key_name = "server_key"
-  public_key = file(var.public_key)
+  key_name = "my_key"
+  public_key = var.public_key
   
 }
 
 resource "aws_instance" "myapp-image" {
-  ami= data.aws_ami.latest-amazon-linux-image.id
+  ami= data.aws_ami.image.id
   instance_type = var.instance_type
 
   subnet_id =aws_subnet.myapp-subnet-1.id
