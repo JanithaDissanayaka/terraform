@@ -103,6 +103,8 @@ resource "aws_security_group" "myapp-sg" {
   
 } */
 
+
+//security group for access controll
 resource "aws_default_security_group" "default-sg" {
   vpc_id = aws_vpc.myapp-vpc.id
 
@@ -134,6 +136,7 @@ resource "aws_default_security_group" "default-sg" {
   
 }
 
+//filter ans select image
 data "aws_ami" "image" {
   most_recent = true
   owners      = ["amazon"]
@@ -160,18 +163,20 @@ data "aws_ami" "image" {
 }
 
 
-
+//this out image details
 output "aws_ami_id" {
   value = data.aws_ami.image
   
 }
-
+ 
+ //used for ssh to the instance
 resource "aws_key_pair" "ssh" {
   key_name = "my_key"
   public_key = var.public_key
   
 }
 
+//create instance
 resource "aws_instance" "myapp-image" {
   ami= data.aws_ami.image.id
   instance_type = var.instance_type
