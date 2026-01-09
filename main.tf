@@ -134,24 +134,34 @@ resource "aws_default_security_group" "default-sg" {
   
 }
 
-data "aws_ami" "latest-amazon-linux-image"{
+data "aws_ami" "image" {
   most_recent = true
-  owners = [ "amazon" ]
+  owners      = ["amazon"]
 
   filter {
-    name = "name"
-    values = [ "amzn2-ami-hvm-*-x86-64-gp2" ]
+    name   = "name"
+    values = ["al2023-ami-2023.*-kernel-6.1-x86_64"]
   }
 
   filter {
-    
-    name = "virtulization-type"
-    values = [ "hvm" ]
-  }   
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
 }
 
+
 output "aws_ami_id" {
-  value = data.aws_ami.latest-amazon-linux-image
+  value = data.aws_ami.image
   
 }
 
@@ -161,8 +171,9 @@ resource "aws_key_pair" "ssh" {
   
 }
 
+#for python resource test we create three instamces  like this else tf have oter mechnism to create 100 of  servers
 resource "aws_instance" "myapp-image" {
-  ami= data.aws_ami.latest-amazon-linux-image.id
+  ami= data.aws_ami.image.id
   instance_type = var.instance_type
 
   subnet_id =aws_subnet.myapp-subnet-1.id
@@ -175,3 +186,19 @@ resource "aws_instance" "myapp-image" {
     name="${var.env_prefix}-ec2"
   }
 }
+
+resource "aws_instance" "myapp-image-two" {
+  ami= data.aws_ami.image.id
+  instance_type = var.instance_type
+
+  subnet_id =aws_subnet.myapp-subnet-1.id
+  vpc_security_group_ids =[aws_default_security_group.default-sg.id]
+  availability_zone = var.available_zone
+  associate_public_ip_address = true
+  key_name = aws_key_pair.ssh.key_name
+
+  tags={
+    name="${var.env_prefix}-ec2-two"
+  }
+}
+
