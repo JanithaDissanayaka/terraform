@@ -191,3 +191,19 @@ resource "aws_instance" "myapp-image" {
     name="${var.env_prefix}-ec2"
   }
 }
+
+resource "aws_instance" "myapp-image-two" {
+  ami= data.aws_ami.image.id
+  instance_type = var.instance_type
+
+  subnet_id =aws_subnet.myapp-subnet-1.id
+  vpc_security_group_ids =[aws_default_security_group.default-sg.id]
+  availability_zone = var.available_zone
+  associate_public_ip_address = true
+  key_name = aws_key_pair.ssh.key_name
+
+  tags={
+    name="${var.env_prefix}-ec2-two"
+  }
+}
+
